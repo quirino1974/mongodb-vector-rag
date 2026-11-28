@@ -1,6 +1,10 @@
 NOTE DI RILASCIO
 Autore: Quirino Scaramastra
 
+2026-11-28 (correzione)
+- configura.sh aspetta che n8n sia pronto: al primo avvio poteva fermarsi con
+  il database di n8n occupato.
+
 2026-11-28
 - Prima versione del laboratorio: n8n, MongoDB 8.2 con mongot, Ollama e FTP.
 - Flusso RAG con cache su MongoDB: la risposta arriva dalla cache oppure dal

@@ -27,6 +27,15 @@ print('indice vettoriale pronto');
 JS
 docker exec ragvec-mongod sh -c 'mongosh --quiet "mongodb://admin:$MONGODB_INITDB_ROOT_PASSWORD@localhost:27017/?authSource=admin" /tmp/indici.js'
 
+# al primo avvio n8n prepara il suo database: prima di importare bisogna aspettare
+echo "[INFO] Attendo che n8n sia pronto"
+pronto=0
+for _ in $(seq 1 120); do
+  if docker exec ragdemo-n8n wget -q -O /dev/null http://localhost:5678/healthz/readiness 2>/dev/null; then pronto=1; break; fi
+  sleep 3
+done
+[ "$pronto" = 1 ] || { echo "[ERRORE] n8n non e' pronto: controlla con docker logs ragdemo-n8n"; exit 1; }
+
 echo "[INFO] Creo le credenziali in n8n"
 MONGO_PW="$(leggi "$D/mongodb/.env" MONGO_ROOT_PASSWORD)"
 FTP_PW="$(leggi "$D/ftp/.env" FTP_PASS)"
