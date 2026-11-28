@@ -1,0 +1,23 @@
+name: ragdemo-ollama
+
+services:
+  ollama:
+    image: ollama/ollama:0.32.0
+    container_name: ragdemo-ollama
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:21434:11434"
+    environment:
+      # connessioni TLS verificate
+      - OLLAMA_INSECURE=false
+      # tiene il modello in memoria tra una domanda e l'altra
+      - OLLAMA_KEEP_ALIVE=30m
+    volumes:
+      - ./data:/root/.ollama
+    networks:
+      - docker_network
+
+networks:
+  docker_network:
+    driver: bridge
+

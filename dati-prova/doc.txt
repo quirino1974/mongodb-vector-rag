@@ -1,0 +1,27 @@
+Titolo: Introduzione ai database vettoriali e al RAG
+Categoria: Database
+Anno: 2026
+(Documento di prova per il laboratorio)
+
+1. Che cos'e' un database vettoriale
+Un database vettoriale conserva gli embedding, cioe' liste di numeri che rappresentano il significato di un testo, di un'immagine o di un altro contenuto. La ricerca non si limita alle parole identiche: trova gli elementi con i vettori piu' vicini a quello della domanda.
+
+2. Come nasce un embedding
+Un modello di embedding trasforma un testo in un vettore. In questo laboratorio si usa nomic-embed-text, che produce vettori di 768 dimensioni. Documenti e domande devono essere trasformati con lo stesso modello, altrimenti i vettori non sono confrontabili.
+
+3. Misura di somiglianza
+L'indice vettoriale del laboratorio usa la similarita' coseno, che confronta la direzione di due vettori.
+
+4. Suddivisione in blocchi
+I documenti lunghi vengono divisi in blocchi, detti chunk. Una sovrapposizione tra blocchi consecutivi riduce il rischio di perdere il contesto nei punti di taglio. Il flusso del laboratorio usa una sovrapposizione di 100.
+
+5. Che cos'e' il RAG
+RAG significa Retrieval-Augmented Generation. Prima si recuperano i passaggi pertinenti dalla base di conoscenza, poi il modello linguistico scrive la risposta basandosi su quei passaggi. Il metodo riduce le risposte inventate, ma non le elimina.
+
+6. MongoDB Vector Search in locale
+Nel laboratorio il processo mongod conserva i documenti, mentre il processo mongot gestisce gli indici di ricerca vettoriale.
+
+7. Cache delle risposte
+Se una domanda identica e' gia' stata fatta, la risposta puo' essere letta dalla cache senza interrogare di nuovo il modello.
+
+Parola di controllo per il test: GIRASOLE-42.

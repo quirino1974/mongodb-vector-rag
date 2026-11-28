@@ -1,0 +1,137 @@
+# MongoDB 8.2 Community + mongot (Vector Search in locale)
+
+name: mongo-rag-vector
+
+services:
+
+  # 1) Keyfile per l'auth interna del replica set + password file per mongot
+  keyfile-init:
+    image: mongodb/mongodb-community-server:8.2-ubi8
+    container_name: ragvec-keyfile-init
+    user: "0:0"
+    volumes:
+      - ragvec-shared:/shared
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        if [ ! -f /shared/keyfile ]; then
+          head -c 756 /dev/urandom | base64 -w 0 > /shared/keyfile
+        fi
+        chmod 400 /shared/keyfile
+        chown 1000:1000 /shared/keyfile
+        printf "%s" "${MONGOT_PASSWORD}" > /shared/passwordFile
+        chmod 400 /shared/passwordFile
+        chown 1000:1000 /shared/passwordFile
+        echo "keyfile + passwordFile pronti"
+    networks:
+      - vector-network
+
+  # 2) mongod 8.2 Community: replica set rs0, auth attiva, agganciato a mongot
+  mongod:
+    image: mongodb/mongodb-community-server:8.2-ubi8
+    container_name: ragvec-mongod
+    hostname: mongod
+    restart: unless-stopped
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    environment:
+      MONGODB_INITDB_ROOT_USERNAME: "admin"
+      MONGODB_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD}"
+    command: ["--config", "/etc/mongod.conf"]
+    ports:
+      - "127.0.0.1:37017:27017"
+    volumes:
+      - ./mongod.conf:/etc/mongod.conf:ro
+      - ragvec-mongod-data:/data/db
+      - ragvec-shared:/shared
+    healthcheck:
+      test: ["CMD", "mongosh", "-u", "admin", "-p", "${MONGO_ROOT_PASSWORD}", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - vector-network
+
+  # 3) Inizializzazione replica set + utente di servizio per mongot
+  init-rs:
+    image: mongodb/mongodb-community-server:8.2-ubi8
+    container_name: ragvec-init-rs
+    restart: "no"
+    depends_on:
+      mongod:
+        condition: service_healthy
+    environment:
+      MONGO_ROOT_USER: "admin"
+      MONGO_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD}"
+      MONGOT_PASSWORD: "${MONGOT_PASSWORD}"
+    volumes:
+      - ragvec-shared:/shared
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        echo ">> Inizializzazione replica set rs0"
+        mongosh --host mongod -u "$$MONGO_ROOT_USER" -p "$$MONGO_ROOT_PASSWORD" \
+          --authenticationDatabase admin --quiet --eval '
+          try { rs.status() } catch (e) {
+            rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongod:27017" }] });
+          }
+        '
+        echo ">> Attesa PRIMARY"
+        mongosh --host mongod -u "$$MONGO_ROOT_USER" -p "$$MONGO_ROOT_PASSWORD" \
+          --authenticationDatabase admin --quiet --eval '
+          while (!db.hello().isWritablePrimary) { sleep(500); }
+          print("PRIMARY pronto");
+        '
+        echo ">> Creazione utente mongot (searchCoordinator)"
+        mongosh --host mongod -u "$$MONGO_ROOT_USER" -p "$$MONGO_ROOT_PASSWORD" \
+          --authenticationDatabase admin --quiet --eval '
+          const admin = db.getSiblingDB("admin");
+          if (!admin.getUser("mongot")) {
+            admin.createUser({ user: "mongot", pwd: process.env.MONGOT_PASSWORD, roles: ["searchCoordinator"] });
+            print("utente mongot creato");
+          } else {
+            print("utente mongot gia presente");
+          }
+        '
+        echo ">> init-rs completato"
+    networks:
+      - vector-network
+
+  # 4) mongot: motore di Search / Vector Search
+  mongot:
+    image: mongodb/mongodb-community-search:1.70.1
+    container_name: ragvec-mongot
+    hostname: mongot
+    restart: unless-stopped
+    depends_on:
+      init-rs:
+        condition: service_completed_successfully
+    volumes:
+      - ./mongot.config.yml:/mongot-community/config.default.yml:ro
+      - ragvec-mongot-data:/data/mongot
+      - ragvec-shared:/shared
+    ports:
+      - "127.0.0.1:18080:8080"    # healthcheck
+      - "127.0.0.1:19946:9946"    # metriche Prometheus
+      - "127.0.0.1:37028:27028"  # gRPC da mongod
+    networks:
+      - vector-network
+
+volumes:
+  ragvec-mongod-data:
+    driver: local
+  ragvec-mongot-data:
+    driver: local
+  ragvec-shared:
+    driver: local
+
+networks:
+  vector-network:
+    driver: bridge
+

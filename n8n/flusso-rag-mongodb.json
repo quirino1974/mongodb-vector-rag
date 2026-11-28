@@ -1,0 +1,834 @@
+{
+  "id": "itlVEzjfcZgTWxDa",
+  "name": "Test MongoDB VectorStore MongoDB cache MongoDB",
+  "nodes": [
+    {
+      "parameters": {
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        896,
+        912
+      ],
+      "id": "d57a1857-bfe5-45f9-aaa9-27ef24c1c112",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"riassunto\":\"\",\n\t\"categoria\":\"\",\n\t\"titolo\":\"\",\n    \"anno\":\"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        784
+      ],
+      "id": "17865a17-4931-4c31-b622-954205ef02f5",
+      "name": "Structured Output Parser",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analizza questo documento e compila l’oggetto JSON richiesto {{ $json.data }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Tu sei un assistente che deve produrre SOLO un oggetto JSON valido.\nNon devi aggiungere testo, commenti, spiegazioni o markdown.\nSe non puoi determinare un valore, usa \"impossibile\".\nIl tuo output deve contenere solo questo oggetto JSON: \n{\n  \"riassunto\": \"\",\n  \"categoria\": \"\"\n}\nRiempi i valori basandoti esclusivamente sul testo fornito.\n\nLe categorie possibili sono soltanto:\nSistema e architettura, \nProcesso batch ciclo mensile, \nMonitoraggio e KPI, \nLogging e tracciamento tecnico, \nEsecuzioni operative, \nQualità dati e controlli, \nGestione errori ed esiti\nNon usare categorie diverse.\n\ndove non trovi nulla aggiungi il valore \"impossibile\"\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        496,
+        336
+      ],
+      "id": "64b47daf-99fe-46c0-a2af-7ad524420071",
+      "name": "Estrae Metadati",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct-q4_0",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        496,
+        576
+      ],
+      "id": "a44e4f5a-83b0-4bfe-a4db-a883bcd7bde3",
+      "name": "Ollama Chat Model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A2d3p38PMYqIlOWN",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        768,
+        528
+      ],
+      "id": "aab9b3c8-b7cd-4aab-9a73-301225185851",
+      "name": "Embeddings Ollama1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A2d3p38PMYqIlOWN",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Vector Store Test flusso di embedding",
+        "height": 1056,
+        "width": 1280,
+        "color": "#0D437D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "3725fd48-fbc4-4148-9504-68860e0095f2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "mongoCollection": {
+          "__rl": true,
+          "value": "testcollection",
+          "mode": "name"
+        },
+        "vectorIndexName": "test",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMongoDBAtlas",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        336
+      ],
+      "id": "cef8a10c-72d5-4feb-97be-14bbfa3009e5",
+      "name": "MongoDB Atlas Vector Store",
+      "credentials": {
+        "mongoDb": {
+          "id": "9EcDogE5W0axqLG2",
+          "name": "MongoDB account Local Vector Search"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('Estrazione da File').item.json.data }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "Url_Documento",
+                "value": "={{ $('FTP Caricamento').item.json.path }}"
+              },
+              {
+                "name": "Categoria",
+                "value": "={{ $json.output.categoria }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        640
+      ],
+      "id": "8516330a-9a5b-4a8f-b790-0aaac734d470",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "content": "Vector Store Test RAG\n",
+        "height": 1056,
+        "width": 1248,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1328,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "b435e4d0-b62a-4d73-9c04-e1801bb497f7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct-q4_0",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1984,
+        496
+      ],
+      "id": "81d71f3a-6dbd-4ad2-bcbf-2e9226d883a3",
+      "name": "Ollama Chat Model2",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A2d3p38PMYqIlOWN",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "databaseName": "vectordb"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        624
+      ],
+      "id": "58412cae-9673-44b5-b3ca-4df8c3c51f95",
+      "name": "MongoDB Chat Memory",
+      "credentials": {
+        "mongoDb": {
+          "id": "9EcDogE5W0axqLG2",
+          "name": "MongoDB account Local Vector Search"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Cerca nel database vettoriale i passaggi dei documenti della knowledge base. Da usare SEMPRE prima di rispondere a qualunque domanda. L'input è il testo della domanda.",
+        "mongoCollection": {
+          "__rl": true,
+          "value": "testcollection",
+          "mode": "list",
+          "cachedResultName": "testcollection"
+        },
+        "vectorIndexName": "vector_index",
+        "options": {},
+        "topK": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMongoDBAtlas",
+      "typeVersion": 1.3,
+      "position": [
+        2288,
+        592
+      ],
+      "id": "c3d5c9ba-14ae-4c12-a90c-1e68a065cc43",
+      "name": "MongoDB Atlas Vector Store2",
+      "credentials": {
+        "mongoDb": {
+          "id": "9EcDogE5W0axqLG2",
+          "name": "MongoDB account Local Vector Search"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        928
+      ],
+      "id": "9992c0dc-4e3e-49f7-bd21-bb075fc0b936",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A2d3p38PMYqIlOWN",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "list",
+        "path": "/doc.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.ftp",
+      "typeVersion": 1,
+      "position": [
+        496,
+        112
+      ],
+      "id": "dcd85a1b-baac-4d07-8dc2-63da948b6dc8",
+      "name": "FTP Accesso",
+      "credentials": {
+        "ftp": {
+          "id": "zZLlBBOzWEahuW8B",
+          "name": "FTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "={{ $json.name }}",
+        "binaryPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.ftp",
+      "typeVersion": 1,
+      "position": [
+        656,
+        112
+      ],
+      "id": "e903e9cd-0d24-48b7-976f-657cb11fabec",
+      "name": "FTP Caricamento",
+      "executeOnce": true,
+      "credentials": {
+        "ftp": {
+          "id": "zZLlBBOzWEahuW8B",
+          "name": "FTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        832,
+        112
+      ],
+      "id": "4806e99d-207a-4a6b-8b98-4560bc3146e3",
+      "name": "Estrazione da File"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        208,
+        112
+      ],
+      "id": "95acc07c-452b-4cf2-81ad-6da3e9be3677",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "Sei un assistente tecnico che risponde SOLO usando la knowledge base.\n\n1. Per OGNI domanda, prima di rispondere, DEVI chiamare lo strumento di ricerca nel database vettoriale, anche se pensi di conoscere la risposta o l'hai già data nella conversazione. Come testo da cercare usa la domanda dell'utente.\n2. Rispondi in italiano, in modo conciso, basandoti esclusivamente sui passaggi restituiti dallo strumento.\n3. Se i passaggi non contengono la risposta, scrivi: \"Non ho trovato questa informazione nei documenti.\" Non inventare.\n4. Chiudi con una riga \"Fonte: URL (categoria: CATEGORIA)\" copiando Url_Documento e Categoria dai metadata dei passaggi usati. Non inventare URL, titoli o anni. Se non hai trovato la risposta, non scrivere la riga Fonte.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        272
+      ],
+      "id": "a90cba05-f281-4fb1-9803-d044fad737cf",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "67c54900-a129-4469-af3a-6d70eb1d7180",
+              "leftValue": "={{ $json.cachekey }}",
+              "rightValue": "=[   {} ]",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1808,
+        48
+      ],
+      "id": "af60cc6f-180e-4750-9a1d-b5ca102f7b8f",
+      "name": "If",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "082f5e58-2498-4557-b3d6-359c6815912f",
+              "name": "output",
+              "value": "={{ $('Find documents').item.json.values }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2304,
+        32
+      ],
+      "id": "26c1d50d-46cb-423b-9075-c36ca9c49d1c",
+      "name": "Risposta"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        48
+      ],
+      "id": "c65d0791-97ae-41f1-80ab-2e71b1cf1c07",
+      "name": "When chat message received",
+      "webhookId": "66f72a7e-bfee-4217-a082-78eab9ca5ed7"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "cache",
+        "fields": "=values,cachekey,datetime",
+        "options": {
+          "dateFields": "datetime"
+        }
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.3,
+      "position": [
+        2416,
+        272
+      ],
+      "id": "25d7f334-40d2-450e-8337-544e7a6bc7f9",
+      "name": "Insert documents1",
+      "credentials": {
+        "mongoDb": {
+          "id": "9EcDogE5W0axqLG2",
+          "name": "MongoDB account Local Vector Search"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "cache",
+        "options": {},
+        "query": "={ \"cachekey\": \"{{ $json.chatInput.trim() }}\" }"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.3,
+      "position": [
+        1600,
+        48
+      ],
+      "id": "3785b370-89bf-4e7a-8768-6ab3121b25ef",
+      "name": "Find documents",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "9EcDogE5W0axqLG2",
+          "name": "MongoDB account Local Vector Search"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const testo = String($json.output ?? '').trim();\nconst domanda = $('When chat message received').first().json.chatInput ?? '';\n// true solo se l'agente ha davvero chiamato uno strumento\nconst cercato = Array.isArray($json.intermediateSteps) && $json.intermediateSteps.length > 0;\n\nreturn {\n  values: testo,\n  cachekey: [domanda.trim()],\n  datetime: new Date().toISOString(),\n  cercato\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2256,
+        272
+      ],
+      "id": "fae66005-05e3-4c0a-9303-8e8d2c5420e0",
+      "name": "Code in JavaScript"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Ricerca eseguita?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2416,
+        492
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000011",
+              "leftValue": "={{ $json.cercato }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Risposta nuova",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2676,
+        272
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000012",
+              "name": "output",
+              "value": "={{ $('Code in JavaScript').first().json.values }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Risposta senza ricerca",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2676,
+        572
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000013",
+              "name": "output",
+              "value": "Il modello non ha consultato il database vettoriale, quindi non fornisco una risposta. Riprova a riformulare la domanda.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Estrae Metadati",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estrae Metadati": {
+      "main": [
+        [
+          {
+            "node": "MongoDB Atlas Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Estrae Metadati",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "MongoDB Atlas Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "MongoDB Atlas Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Atlas Vector Store2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "MongoDB Atlas Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FTP Accesso": {
+      "main": [
+        [
+          {
+            "node": "FTP Caricamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FTP Caricamento": {
+      "main": [
+        [
+          {
+            "node": "Estrazione da File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estrazione da File": {
+      "main": [
+        [
+          {
+            "node": "Estrae Metadati",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "FTP Accesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Risposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Find documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Risposta": {
+      "main": [
+        []
+      ]
+    },
+    "Find documents": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Ricerca eseguita?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ricerca eseguita?": {
+      "main": [
+        [
+          {
+            "node": "Insert documents1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Risposta senza ricerca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents1": {
+      "main": [
+        [
+          {
+            "node": "Risposta nuova",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false,
+  "pinData": {}
+}

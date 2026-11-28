@@ -1,0 +1,35 @@
+PREREQUISITI
+Autore: Quirino Scaramastra
+
+SISTEMA
+- Linux con Docker Engine o Docker Desktop, con Docker Compose v2.
+- Gli script sono in bash. macOS e Windows (WSL2) non sono stati provati.
+- Il laboratorio e' stato provato su Linux con Docker Desktop, CPU x86-64,
+  senza GPU.
+
+KERNEL
+- Da evitare le versioni dalla 6.19 alla 7.0.13: MongoDB le indica come
+  incompatibili e il container non parte. Controllo:
+    docker info --format '{{.KernelVersion}}'
+- Il computer usato per le prove aveva un kernel in questo intervallo e MongoDB
+  e' stato avviato con un accorgimento solo locale, non incluso. L'avvio su un
+  kernel compatibile non e' stato provato.
+
+RISORSE CONSIGLIATE
+- RAM: 16 GB, di cui almeno 12 GB assegnati a Docker.
+- Disco: circa 25 GB liberi.
+- CPU: 8 core o piu'.
+
+DOWNLOAD AL PRIMO AVVIO (serve internet)
+- Immagini: n8nio/n8n:2.30.5, ollama/ollama:0.32.0, ubuntu:26.04,
+  mongodb/mongodb-community-server:8.2-ubi8,
+  mongodb/mongodb-community-search:1.70.1
+- Modelli: qwen2.5:7b-instruct-q4_0 (circa 4,4 GB), nomic-embed-text (circa 270 MB)
+- Il container FTP installa vsftpd quando viene creato.
+
+PORTE LIBERE
+  21, 40000-40005, 5678, 18080, 19946, 21434, 37017, 37028
+
+DOCKER DESKTOP
+La cartella del laboratorio deve trovarsi in un percorso condiviso con Docker
+(Settings > Resources > File sharing). Di norma la propria cartella utente lo e'.

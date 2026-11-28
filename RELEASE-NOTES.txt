@@ -1,0 +1,11 @@
+NOTE DI RILASCIO
+Autore: Quirino Scaramastra
+
+2026-11-28
+- Prima versione del laboratorio: n8n, MongoDB 8.2 con mongot, Ollama e FTP.
+- Flusso RAG con cache su MongoDB: la risposta arriva dalla cache oppure dal
+  modello che interroga il database vettoriale.
+- In cache solo le risposte per cui la ricerca e' stata eseguita; scadenza dopo
+  24 ore.
+- Script di avvio, configurazione e arresto; password create al primo avvio.
+- Documento di prova.

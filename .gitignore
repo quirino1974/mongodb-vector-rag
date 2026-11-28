@@ -1,0 +1,6 @@
+.env
+CREDENZIALI.txt
+docker/*/data/
+*.log
+*.archive
+*.tar
